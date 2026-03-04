@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoLab — Encryption Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ══ SPLASH SCREEN ════════════════════════════════════ -->
+  <div class="splash" id="splash">
+    <div class="splash-bg"></div>
+
+    <div class="splash-content">
+      <!-- Logo -->
+      <div class="splash-logo">
+        <div class="splash-logo-mark">🔐</div>
+        <div class="splash-logo-text">CryptoLab</div>
+      </div>
+
+      <!-- Animated ciphertext decrypting -->
+      <div class="splash-cipher" id="splash-cipher">
+        X7$kP@mQ2#nR&vL9!wZ
+      </div>
+
+      <!-- Decrypting label with blinking cursor -->
+      <div class="splash-label">
+        <span id="splash-label-text">Initializing encryption engine</span><span class="splash-cursor">_</span>
+      </div>
+
+      <!-- Entropy meter -->
+      <div class="splash-entropy">
+        <div class="entropy-label">
+          <span>Entropy</span>
+          <span class="entropy-val" id="entropy-val">0%</span>
+        </div>
+        <div class="entropy-track">
+          <div class="entropy-fill" id="entropy-fill"></div>
+        </div>
+      </div>
+
+      <!-- Skip -->
+      <button class="splash-skip" id="splash-skip">Skip →</button>
+    </div>
+  </div>
+
+  <!-- ══ APP ═══════════════════════════════════════════════ -->
+  <div class="app" id="app" style="display:none">
+
+    <!-- ══ SIDEBAR ════════════════════════════════════════ -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">🔐</div>
+        <div>
+          <div class="logo-name">CryptoLab</div>
+          <div class="logo-version">v1.0.0</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Learn</div>
+        <div class="nav-item active" data-mode="intro">
+          <span class="nav-icon">🏠</span> Introduction
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Classical Ciphers</div>
+        <div class="nav-item" data-mode="caesar">
+          <span class="nav-icon">🔤</span> Caesar
+        </div>
+        <div class="nav-item" data-mode="vigenere">
+          <span class="nav-icon">🔑</span> Vigenère
+        </div>
+        <div class="nav-item" data-mode="xor">
+          <span class="nav-icon">⊕</span> XOR
+        </div>
+        <div class="nav-item" data-mode="morse">
+          <span class="nav-icon">📡</span> Morse Code
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Modern Crypto</div>
+        <div class="nav-item" data-mode="aes">
+          <span class="nav-icon">🔐</span> AES-128
+        </div>
+        <div class="nav-item" data-mode="rsa">
+          <span class="nav-icon">🔏</span> RSA
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Tools</div>
+        <div class="nav-item" data-mode="frequency">
+          <span class="nav-icon">📊</span> Frequency Analysis
+        </div>
+        <div class="nav-item" data-mode="password">
+          <span class="nav-icon">🔒</span> Password Tools
+        </div>
+        <div class="nav-item" data-mode="hash">
+          <span class="nav-icon">#️⃣</span> Hash Visualizer
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="theme-btn" id="theme-toggle" aria-label="Toggle theme">
+          <span class="theme-icon-light">☀ Light</span>
+          <span class="theme-icon-dark">☾ Dark</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ══════════════════════════════════════════ -->
+    <div class="main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div>
+          <div class="topbar-title" id="topbar-title">Introduction</div>
+          <div class="topbar-sub" id="topbar-sub">the science of secret messages</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip" id="chip-mode">classical</div>
+          <div class="chip" id="chip-status">idle</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- Stats row -->
+        <div class="stats-row">
+          <div class="stat-card" style="--card-accent:var(--orange)">
+            <div class="stat-label">Characters</div>
+            <div class="stat-value" id="stat-chars">0</div>
+            <div class="stat-sub">processed</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--blue)">
+            <div class="stat-label">Key Length</div>
+            <div class="stat-value" id="stat-key">—</div>
+            <div class="stat-sub">bits / chars</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--green)">
+            <div class="stat-label">Entropy</div>
+            <div class="stat-value" id="stat-entropy">—</div>
+            <div class="stat-sub">bits</div>
+          </div>
+          <div class="stat-card" style="--card-accent:var(--beige-dark)">
+            <div class="stat-label">Security</div>
+            <div class="stat-value" id="stat-security">—</div>
+            <div class="stat-sub">rating</div>
+          </div>
+        </div>
+
+        <!-- Mode panels -->
+        <div id="panels">
+
+          <!-- ── INTRO ──────────────────────────────────── -->
+          <div class="panel active" id="panel-intro">
+            <div class="workspace workspace-single">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><div class="card-icon">📖</div>What is Cryptography?</div>
+                </div>
+                <div class="card-body intro-body">
+                  <p class="intro-text">
+                    <strong>Cryptography</strong> is the science of securing communication so that only intended recipients can read it.
+                    From ancient Roman ciphers to modern AES-256, the goal has always been the same — keep secrets secret.
+                  </p>
+
+                  <div class="timeline">
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background:var(--orange)"></div>
+                      <div class="timeline-year">~60 BC</div>
+                      <div class="timeline-content">
+                        <div class="timeline-title">Caesar Cipher</div>
+                        <div class="timeline-desc">Julius Caesar shifted letters by 3 to encrypt military messages.</div>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background:var(--blue)"></div>
+                      <div class="timeline-year">1467</div>
+                      <div class="timeline-content">
+                        <div class="timeline-title">Vigenère Cipher</div>
+                        <div class="timeline-desc">Polyalphabetic cipher using a keyword — called "le chiffre indéchiffrable" for 300 years.</div>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background:var(--green)"></div>
+                      <div class="timeline-year">1940s</div>
+                      <div class="timeline-content">
+                        <div class="timeline-title">Enigma & Breaking It</div>
+                        <div class="timeline-desc">Nazi Enigma machine broken by Alan Turing — a turning point in WWII.</div>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background:var(--purple)"></div>
+                      <div class="timeline-year">1977</div>
+                      <div class="timeline-content">
+                        <div class="timeline-title">RSA Public Key</div>
+                        <div class="timeline-desc">Rivest, Shamir & Adleman publish RSA — the foundation of modern internet security.</div>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background:var(--orange)"></div>
+                      <div class="timeline-year">2001</div>
+                      <div class="timeline-content">
+                        <div class="timeline-title">AES Standard</div>
+                        <div class="timeline-desc">NIST adopts AES — now used in everything from HTTPS to your phone's storage.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="concept-grid">
+                    <div class="concept-card">
+                      <div class="concept-icon">🔒</div>
+                      <div class="concept-title">Symmetric</div>
+                      <div class="concept-desc">Same key to encrypt and decrypt. Fast but requires secure key exchange. (AES, XOR)</div>
+                    </div>
+                    <div class="concept-card">
+                      <div class="concept-icon">🔑</div>
+                      <div class="concept-title">Asymmetric</div>
+                      <div class="concept-desc">Public key encrypts, private key decrypts. Slow but no key exchange needed. (RSA)</div>
+                    </div>
+                    <div class="concept-card">
+                      <div class="concept-icon">#️⃣</div>
+                      <div class="concept-title">Hashing</div>
+                      <div class="concept-desc">One-way transformation. Same input always gives same output. Cannot be reversed. (SHA-256)</div>
+                    </div>
+                    <div class="concept-card">
+                      <div class="concept-icon">📊</div>
+                      <div class="concept-title">Entropy</div>
+                      <div class="concept-desc">Measure of randomness/unpredictability. Higher entropy = harder to crack.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── CAESAR ─────────────────────────────────── -->
+          <div class="panel" id="panel-caesar">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">🔤</div>Caesar Cipher</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="encrypt">Encrypt</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decrypt</button>
+                      <button class="mode-tab" data-cipher-mode="attack">Brute Force</button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">Input Text</label>
+                        <textarea class="crypto-input" id="caesar-input" placeholder="Enter text..."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field-label">Output</label>
+                        <textarea class="crypto-input crypto-output" id="caesar-output" readonly placeholder="Result appears here..."></textarea>
+                      </div>
+                    </div>
+                    <div class="field-row" style="margin-top:.75rem;align-items:center">
+                      <div class="field" style="flex:0 0 auto">
+                        <label class="field-label">Shift <span class="ctrl-val" id="caesar-shift-val">3</span></label>
+                        <input type="range" class="ctrl-slider" id="caesar-shift" min="1" max="25" value="3" style="width:180px" />
+                      </div>
+                      <div style="display:flex;gap:.5rem;margin-top:1.1rem">
+                        <button class="run-btn" id="caesar-run">Run →</button>
+                        <button class="run-btn secondary" id="caesar-copy">Copy</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Step visualizer -->
+                <div class="card" id="caesar-steps-card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">👁</div>Step-by-Step</div>
+                  </div>
+                  <div class="card-body" id="caesar-steps">
+                    <div class="empty-state">Run a cipher to see the transformation steps</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Right panel -->
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>How It Works</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">Each letter is shifted by a fixed number of positions in the alphabet.</p>
+                    <div class="formula-box">A + 3 = D<br>B + 3 = E<br>Z + 3 = C</div>
+                    <div class="security-badge low">⚠ Very Weak — 25 possible keys</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">⚔</div>Attack</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">Brute force tries all 25 shifts. Frequency analysis matches letter distribution to English.</p>
+                    <button class="run-btn" id="caesar-attack" style="width:100%;margin-top:.5rem">Launch Attack →</button>
+                    <div id="caesar-attack-out" style="margin-top:.75rem"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── VIGENÈRE ───────────────────────────────── -->
+          <div class="panel" id="panel-vigenere">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">🔑</div>Vigenère Cipher</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="encrypt">Encrypt</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decrypt</button>
+                      <button class="mode-tab" data-cipher-mode="attack">Kasiski</button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">Input Text</label>
+                        <textarea class="crypto-input" id="vig-input" placeholder="Enter text..."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field-label">Output</label>
+                        <textarea class="crypto-input crypto-output" id="vig-output" readonly placeholder="Result appears here..."></textarea>
+                      </div>
+                    </div>
+                    <div class="field-row" style="margin-top:.75rem;align-items:center">
+                      <div class="field">
+                        <label class="field-label">Keyword</label>
+                        <input class="crypto-input-sm" id="vig-key" type="text" placeholder="SECRET" value="SECRET" />
+                      </div>
+                      <div style="display:flex;gap:.5rem;margin-top:1.1rem">
+                        <button class="run-btn" id="vig-run">Run →</button>
+                        <button class="run-btn secondary" id="vig-copy">Copy</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">👁</div>Key Matrix</div></div>
+                  <div class="card-body" id="vig-steps"><div class="empty-state">Run a cipher to see the key matrix</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>How It Works</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">Each letter is shifted by the corresponding letter of a repeating keyword.</p>
+                    <div class="formula-box">Key: S E C R E T<br>Msg: H E L L O W<br>Out: Z I N C S P</div>
+                    <div class="security-badge medium">⚡ Moderate — broken by Kasiski</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">⚔</div>Kasiski Attack</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">Finds repeated sequences to determine key length, then applies frequency analysis per position.</p>
+                    <button class="run-btn" id="vig-attack" style="width:100%;margin-top:.5rem">Launch Attack →</button>
+                    <div id="vig-attack-out" style="margin-top:.75rem"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── XOR ───────────────────────────────────── -->
+          <div class="panel" id="panel-xor">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">⊕</div>XOR Cipher</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="encrypt">Encrypt</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decrypt</button>
+                      <button class="mode-tab" data-cipher-mode="attack">Known PT</button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">Input Text</label>
+                        <textarea class="crypto-input" id="xor-input" placeholder="Enter text..."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field-label">Output (hex)</label>
+                        <textarea class="crypto-input crypto-output mono" id="xor-output" readonly placeholder="Hex output..."></textarea>
+                      </div>
+                    </div>
+                    <div class="field-row" style="margin-top:.75rem;align-items:center">
+                      <div class="field">
+                        <label class="field-label">Key</label>
+                        <input class="crypto-input-sm" id="xor-key" type="text" placeholder="mykey" value="mykey" />
+                      </div>
+                      <div style="display:flex;gap:.5rem;margin-top:1.1rem">
+                        <button class="run-btn" id="xor-run">Run →</button>
+                        <button class="run-btn secondary" id="xor-copy">Copy</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">👁</div>Bit Visualization</div></div>
+                  <div class="card-body" id="xor-steps"><div class="empty-state">Run a cipher to see XOR bit operations</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>How It Works</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">XOR each byte of the message with the key byte. Same operation encrypts and decrypts.</p>
+                    <div class="formula-box">01001000 (H)<br>⊕ 01101101 (m)<br>= 00100101 (%)</div>
+                    <div class="security-badge low">⚠ Weak alone — strong in AES</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── MORSE ─────────────────────────────────── -->
+          <div class="panel" id="panel-morse">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">📡</div>Morse Code</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="encrypt">Encode</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decode</button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">Input</label>
+                        <textarea class="crypto-input" id="morse-input" placeholder="Enter text or morse code..."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field-label">Output</label>
+                        <textarea class="crypto-input crypto-output mono" id="morse-output" readonly placeholder="... --- ..."></textarea>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:.5rem;margin-top:.75rem">
+                      <button class="run-btn" id="morse-run">Run →</button>
+                      <button class="run-btn secondary" id="morse-play">▶ Play Audio</button>
+                      <button class="run-btn secondary" id="morse-copy">Copy</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📶</div>Signal Visualizer</div></div>
+                  <div class="card-body" id="morse-signal"><div class="empty-state">Run morse to see the signal</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>Reference</div></div>
+                  <div class="card-body ref-body" style="max-height:300px;overflow-y:auto">
+                    <div class="morse-ref" id="morse-ref"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── AES ───────────────────────────────────── -->
+          <div class="panel" id="panel-aes">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">🔐</div>AES-128</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="encrypt">Encrypt</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decrypt</button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">Input Text</label>
+                        <textarea class="crypto-input" id="aes-input" placeholder="Enter text..."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field-label">Output (hex)</label>
+                        <textarea class="crypto-input crypto-output mono" id="aes-output" readonly placeholder="AES ciphertext..."></textarea>
+                      </div>
+                    </div>
+                    <div class="field-row" style="margin-top:.75rem;align-items:center">
+                      <div class="field">
+                        <label class="field-label">Key (16 chars)</label>
+                        <input class="crypto-input-sm" id="aes-key" type="text" maxlength="16" placeholder="mysecretkey12345" value="mysecretkey12345" />
+                      </div>
+                      <div style="display:flex;gap:.5rem;margin-top:1.1rem">
+                        <button class="run-btn" id="aes-run">Run →</button>
+                        <button class="run-btn secondary" id="aes-copy">Copy</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">👁</div>Round Visualizer</div></div>
+                  <div class="card-body" id="aes-rounds"><div class="empty-state">Run AES to see the 10 encryption rounds</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>How It Works</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">AES operates on a 4×4 byte state matrix through 10 rounds of transformations.</p>
+                    <div class="aes-steps-ref">
+                      <div class="aes-step-ref">① SubBytes — S-box substitution</div>
+                      <div class="aes-step-ref">② ShiftRows — row rotation</div>
+                      <div class="aes-step-ref">③ MixColumns — column mixing</div>
+                      <div class="aes-step-ref">④ AddRoundKey — XOR with key</div>
+                    </div>
+                    <div class="security-badge high">✓ Very Strong — 2¹²⁸ possible keys</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── RSA ───────────────────────────────────── -->
+          <div class="panel" id="panel-rsa">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">🔏</div>RSA Encryption</div>
+                    <div class="mode-tabs">
+                      <button class="mode-tab active" data-cipher-mode="keygen">Key Gen</button>
+                      <button class="mode-tab" data-cipher-mode="encrypt">Encrypt</button>
+                      <button class="mode-tab" data-cipher-mode="decrypt">Decrypt</button>
+                      <button class="mode-tab" data-cipher-mode="attack">Factor</button>
+                    </div>
+                  </div>
+                  <div class="card-body" id="rsa-body">
+                    <div class="rsa-keygen">
+                      <div class="field-row">
+                        <div class="field">
+                          <label class="field-label">Prime p</label>
+                          <input class="crypto-input-sm" id="rsa-p" type="number" value="61" />
+                        </div>
+                        <div class="field">
+                          <label class="field-label">Prime q</label>
+                          <input class="crypto-input-sm" id="rsa-q" type="number" value="53" />
+                        </div>
+                      </div>
+                      <button class="run-btn" id="rsa-keygen" style="margin-top:.75rem">Generate Keys →</button>
+                      <div id="rsa-keys" style="margin-top:.75rem"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">👁</div>Step Visualizer</div></div>
+                  <div class="card-body" id="rsa-steps"><div class="empty-state">Generate keys to see RSA calculations</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>How It Works</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">RSA security relies on the difficulty of factoring large numbers.</p>
+                    <div class="formula-box">n = p × q<br>e · d ≡ 1 (mod φ(n))<br>C = Mᵉ mod n<br>M = Cᵈ mod n</div>
+                    <div class="security-badge high">✓ Strong — hard to factor n</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── FREQUENCY ──────────────────────────────── -->
+          <div class="panel" id="panel-frequency">
+            <div class="workspace workspace-single">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">📊</div>Frequency Analysis</div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field">
+                      <label class="field-label">Ciphertext</label>
+                      <textarea class="crypto-input" id="freq-input" placeholder="Paste ciphertext here..."></textarea>
+                    </div>
+                    <button class="run-btn" id="freq-run" style="margin-top:.75rem">Analyze →</button>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📈</div>Letter Distribution</div></div>
+                  <div class="card-body" id="freq-chart"><div class="empty-state">Paste ciphertext and click Analyze</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── PASSWORD ───────────────────────────────── -->
+          <div class="panel" id="panel-password">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">🔒</div>Password Strength Analyzer</div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field">
+                      <label class="field-label">Password</label>
+                      <input class="crypto-input-lg" id="pw-input" type="text" placeholder="Enter a password to analyze..." />
+                    </div>
+                    <div id="pw-result" style="margin-top:1rem"></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">🎲</div>Password Generator</div></div>
+                  <div class="card-body">
+                    <div class="pw-gen-controls">
+                      <div class="ctrl-group">
+                        <label class="ctrl-label">Length <span class="ctrl-val" id="pw-len-val">16</span></label>
+                        <input type="range" class="ctrl-slider" id="pw-length" min="8" max="64" value="16" />
+                      </div>
+                      <div class="pw-checkboxes">
+                        <label class="pw-check"><input type="checkbox" id="pw-upper" checked /> Uppercase</label>
+                        <label class="pw-check"><input type="checkbox" id="pw-lower" checked /> Lowercase</label>
+                        <label class="pw-check"><input type="checkbox" id="pw-nums"  checked /> Numbers</label>
+                        <label class="pw-check"><input type="checkbox" id="pw-syms"  checked /> Symbols</label>
+                      </div>
+                      <button class="run-btn" id="pw-gen">Generate →</button>
+                    </div>
+                    <div id="pw-gen-out" style="margin-top:1rem"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>Entropy Guide</div></div>
+                  <div class="card-body ref-body">
+                    <div class="entropy-guide">
+                      <div class="eg-row"><span class="eg-bits">&lt;28 bits</span><span class="eg-label bad">Very Weak</span></div>
+                      <div class="eg-row"><span class="eg-bits">28–35</span><span class="eg-label poor">Weak</span></div>
+                      <div class="eg-row"><span class="eg-bits">36–59</span><span class="eg-label ok">Reasonable</span></div>
+                      <div class="eg-row"><span class="eg-bits">60–127</span><span class="eg-label good">Strong</span></div>
+                      <div class="eg-row"><span class="eg-bits">128+</span><span class="eg-label great">Very Strong</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── HASH ───────────────────────────────────── -->
+          <div class="panel" id="panel-hash">
+            <div class="workspace">
+              <div style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title"><div class="card-icon">#️⃣</div>Hash Visualizer</div>
+                  </div>
+                  <div class="card-body">
+                    <div class="field">
+                      <label class="field-label">Input</label>
+                      <input class="crypto-input-lg" id="hash-input" type="text" placeholder="Type anything..." />
+                    </div>
+                    <button class="run-btn" id="hash-run" style="margin-top:.75rem">Hash →</button>
+                    <div id="hash-out" style="margin-top:1rem"></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">🌊</div>Avalanche Effect</div></div>
+                  <div class="card-body" id="hash-avalanche"><div class="empty-state">Hash something to see the avalanche effect</div></div>
+                </div>
+              </div>
+              <div class="right-panel">
+                <div class="card">
+                  <div class="card-header"><div class="card-title"><div class="card-icon">📖</div>Hash Facts</div></div>
+                  <div class="card-body ref-body">
+                    <p class="ref-text">A tiny change in input completely changes the output — this is the avalanche effect.</p>
+                    <div class="security-badge low">⚠ MD5 — broken, avoid</div>
+                    <div class="security-badge medium" style="margin-top:.4rem">⚡ SHA-1 — weak, deprecated</div>
+                    <div class="security-badge high" style="margin-top:.4rem">✓ SHA-256 — current standard</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /panels -->
+      </div><!-- /content -->
+
+      <footer class="site-footer">
+        <span>© 2026 Ayolela Vena. GitHub: vna-07</span>
+        <span class="footer-sep">·</span>
+        <span>MIT License</span>
+        <span class="footer-sep">·</span>
+        <span>CryptoLab — Encryption Visualizer</span>
+      </footer>
+
+    </div><!-- /main -->
+  </div><!-- /app -->
+
+  <script type="module" src="app.js"></script>
+
+  <script>
+    (function () {
+      var html  = document.documentElement;
+      var saved = localStorage.getItem('cryptolab-theme');
+      if (saved) html.setAttribute('data-theme', saved);
+      document.getElementById('theme-toggle')?.addEventListener('click', function () {
+        var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('cryptolab-theme', next);
+      });
+    })();
+  </script>
+
+</body>
+</html>
